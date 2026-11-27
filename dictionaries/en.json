@@ -1242,7 +1242,9 @@
       "submit": "Send message",
       "successTitle": "Message received",
       "successText": "Thank you for reaching out. We'll review your message and get back to you within 1–2 business days.",
-      "newSubmission": "Send another message"
+      "newSubmission": "Send another message",
+      "sending": "Sending...",
+      "errorText": "We couldn’t send your message. Please try again or email info@mongolianheritagecenter.org directly."
     },
     "mapTitle": "Location",
     "mapLink": "Open in Google Maps →",

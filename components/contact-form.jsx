@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { Send, CheckCircle2 } from "lucide-react";
+import { useActionState, useState } from "react";
+import { Send, CheckCircle2, LoaderCircle, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { sendContactMessage } from "@/lib/actions/contact";
 
 const inputClasses =
   "h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function ContactForm({ dict }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [state, formAction, pending] = useActionState(sendContactMessage, {
+    status: "idle",
+  });
+  // "Шинэ хүсэлт илгээх" дарахад аль амжилттай state-ийг хүлээн зөвшөөрснөө
+  // хадгалж, маягтыг дахин харуулна.
+  const [ackedState, setAckedState] = useState(null);
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    // TODO: бодит backend/имэйл үйлчилгээтэй холбох
-    setSubmitted(true);
-  }
-
-  if (submitted) {
+  if (state.status === "success" && state !== ackedState) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-16 text-center ring-1 ring-foreground/10">
         <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md">
@@ -30,7 +30,7 @@ export function ContactForm({ dict }) {
         <Button
           variant="outline"
           className="mt-6 h-10 rounded-xl px-5"
-          onClick={() => setSubmitted(false)}
+          onClick={() => setAckedState(state)}
         >
           {dict.newSubmission}
         </Button>
@@ -40,9 +40,18 @@ export function ContactForm({ dict }) {
 
   return (
     <form
-      onSubmit={handleSubmit}
+      action={formAction}
       className="rounded-2xl border border-border bg-card p-6 ring-1 ring-foreground/10 sm:p-8"
     >
+      {/* Honeypot — ботоос хамгаалах далд талбар */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="name" className="text-sm font-medium">
@@ -112,12 +121,29 @@ export function ContactForm({ dict }) {
         />
       </div>
 
+      {state.status === "error" ? (
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          {dict.errorText}
+        </div>
+      ) : null}
+
       <Button
         type="submit"
+        disabled={pending}
         className="mt-6 h-12 w-full rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-base text-white shadow-md shadow-orange-500/25 hover:from-amber-500 hover:to-orange-500"
       >
-        <Send className="size-4" />
-        {dict.submit}
+        {pending ? (
+          <>
+            <LoaderCircle className="size-4 animate-spin" />
+            {dict.sending}
+          </>
+        ) : (
+          <>
+            <Send className="size-4" />
+            {dict.submit}
+          </>
+        )}
       </Button>
     </form>
   );
