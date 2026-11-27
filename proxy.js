@@ -1,19 +1,30 @@
 import { NextResponse } from "next/server";
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
 import { locales, defaultLocale } from "@/lib/i18n";
 
-// Clerk түлхүүр тохируулагдсан үед /admin Clerk-ээр хамгаалагдана;
-// үгүй бол хуучин шигээ (нууц үгийн горим) ажиллана.
+// Proxy нь зөвхөн хоёр үүрэгтэй:
+//   1. Clerk тохируулагдсан үед auth context-ийг хангах (clerkMiddleware) —
+//      ингэснээр хуудас, server action дотор currentUser()/auth() ажиллана.
+//   2. Хэлний угтваргүй замыг үндсэн хэл рүү redirect хийх.
+//
+// Админы хамгаалалт энд БИШ: /admin-ийн хуудас бүр болон server action бүр
+// өөрөө isAdminAuthenticated()-аар шалгана (lib/admin-auth.js). Clerk-ийн
+// зөвлөмжийн дагуу (createRouteMatcher deprecated) замын тааруулалтад
+// тулгуурласан хамгаалалт ашиглахгүй.
 const hasClerk = Boolean(
   process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
 );
 
-const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
-const isAdminLoginRoute = createRouteMatcher(["/admin/login(.*)"]);
+function isAdminPath(pathname) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
 
 function localeRedirect(request) {
   const { pathname } = request.nextUrl;
+
+  // /admin хэлгүй route — redirect хийхгүй.
+  if (isAdminPath(pathname)) return;
 
   const hasLocale = locales.some(
     (locale) =>
@@ -31,32 +42,13 @@ function localeRedirect(request) {
   return NextResponse.redirect(request.nextUrl);
 }
 
-function plainHandler(request) {
-  if (isAdminRoute(request)) return;
-  return localeRedirect(request);
-}
-
 export default hasClerk
-  ? clerkMiddleware(async (auth, request) => {
-      if (isAdminRoute(request)) {
-        // Нэвтрэх хуудаснаас бусад /admin зам нэвтрэлт шаардана.
-        if (!isAdminLoginRoute(request)) {
-          await auth.protect({
-            unauthenticatedUrl: new URL(
-              "/admin/login",
-              request.url
-            ).toString(),
-          });
-        }
-        return;
-      }
-      return localeRedirect(request);
-    })
-  : plainHandler;
+  ? clerkMiddleware((auth, request) => localeRedirect(request))
+  : localeRedirect;
 
 export const config = {
   // receipt нь locale-гүй нээлттэй route тул locale redirect-ээс чөлөөлнө.
-  // admin одоо matcher-т орсон — Clerk-ийн auth context-д шаардлагатай.
+  // admin matcher-т орсон — Clerk-ийн auth context-д шаардлагатай.
   // Налуу зураастай тул зөвхөн /api/..., /receipt/... зэрэг замыг чөлөөлнө
   // (/receipts, /apiary гэх мэт ижил үгээр эхэлсэн замыг биш).
   matcher: ["/((?!_next/|api/|receipt/|favicon.ico|.*\\..*).*)"],
