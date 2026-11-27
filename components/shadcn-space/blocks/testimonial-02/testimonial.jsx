@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import Autoplay from "embla-carousel-autoplay";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -38,7 +39,7 @@ export default function Testimonial01({
 }) {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
-  const autoplay = useRef(
+  const [autoplay] = useState(() =>
     Autoplay({
       delay: 5000,
       stopOnInteraction: false,
@@ -71,7 +72,7 @@ export default function Testimonial01({
           >
             <Carousel
               opts={{ loop: true }}
-              plugins={[autoplay.current]}
+              plugins={[autoplay]}
             >
               <CarouselContent>
                 {testimonials.map((testimonial, index) => (
@@ -79,14 +80,18 @@ export default function Testimonial01({
                     <div className="grid grid-cols-12 gap-6 items-center">
                       <div className="lg:col-span-8 col-span-12 flex sm:flex-row flex-col sm:gap-10 gap-6 lg:pe-12">
                         <div className="shrink-0 flex items-start">
-                          <img
+                          <Image
                             src="https://images.shadcnspace.com/assets/svgs/icon-quote.svg"
                             alt="muted quote"
+                            width={52}
+                            height={44}
                             className="dark:hidden"
                           />
-                          <img
+                          <Image
                             src="https://images.shadcnspace.com/assets/svgs/icon-quote-white.svg"
                             alt="muted quote"
+                            width={52}
+                            height={44}
                             className="hidden dark:block"
                           />
                         </div>
@@ -106,11 +111,12 @@ export default function Testimonial01({
                       </div>
                       <div className="md:col-span-4 col-span-12">
                         <div className="rounded-xl overflow-hidden">
-                          <img
+                          <Image
                             src={testimonial.image}
                             alt={testimonial.author}
                             width={500}
                             height={500}
+                            sizes="(min-width: 768px) 33vw, 100vw"
                             className="w-full h-full object-cover"
                           />
                         </div>
