@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { Send, CheckCircle2, LoaderCircle, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,13 @@ export function ContactForm({ dict }) {
 
   return (
     <form
-      action={formAction}
+      // onSubmit-ээр гараар дуудаж алдаа гарсан үед бөглөсөн утгуудыг хадгална
+      // (`action` prop нь React 19-д маягтыг автоматаар хоослодог).
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
       className="rounded-2xl border border-border bg-card p-6 ring-1 ring-foreground/10 sm:p-8"
     >
       {/* Honeypot — ботоос хамгаалах далд талбар */}

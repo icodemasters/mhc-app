@@ -30,7 +30,9 @@ export default async function ReceiptPage({
         method: donation.method,
         description: donation.description,
         donatedAt: donation.donatedAt,
-        issuedAt: new Date().toISOString().slice(0, 10),
+        // Баталгаажуулсан огноо: төлөв өөрчлөх нь бүртгэлд хийгддэг цорын ганц
+        // засвар тул updatedAt нь батлагдсан өдөр болно. Нээх бүрд өөрчлөгдөхгүй.
+        issuedAt: donation.updatedAt.toISOString().slice(0, 10),
       }}
     />
   );

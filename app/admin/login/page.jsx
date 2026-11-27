@@ -47,7 +47,10 @@ export default async function AdminLoginPage() {
   // Clerk-ээр нэвтэрсэн ч ADMIN_EMAILS жагсаалтад байхгүй хэрэглэгч.
   const user = await currentUser();
   if (user) {
-    const email = user.emailAddresses?.[0]?.emailAddress ?? "";
+    const email =
+      user.primaryEmailAddress?.emailAddress ??
+      user.emailAddresses?.[0]?.emailAddress ??
+      "";
     return (
       <LoginShell>
         <div className="rounded-2xl border border-border bg-card p-6 text-center ring-1 ring-foreground/10 sm:p-8">

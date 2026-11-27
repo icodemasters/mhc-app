@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import {
   Send,
   CheckCircle2,
@@ -61,7 +61,14 @@ export function DonationRegisterForm({ dict }) {
 
   return (
     <form
-      action={formAction}
+      // `action` prop ашиглавал React 19 илгээсний дараа маягтыг автоматаар
+      // хоослодог — алдаа гарахад хэрэглэгч бүгдийг дахин бичих болно.
+      // onSubmit-ээр гараар дуудаж бөглөсөн утгуудыг хадгална.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
       className="rounded-2xl border border-border bg-card p-6 ring-1 ring-foreground/10 sm:p-8"
     >
       <input type="hidden" name="type" value={type} />

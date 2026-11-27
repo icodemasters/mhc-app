@@ -57,5 +57,7 @@ export default hasClerk
 export const config = {
   // receipt нь locale-гүй нээлттэй route тул locale redirect-ээс чөлөөлнө.
   // admin одоо matcher-т орсон — Clerk-ийн auth context-д шаардлагатай.
-  matcher: ["/((?!_next|api|receipt|favicon.ico|.*\\..*).*)"],
+  // Налуу зураастай тул зөвхөн /api/..., /receipt/... зэрэг замыг чөлөөлнө
+  // (/receipts, /apiary гэх мэт ижил үгээр эхэлсэн замыг биш).
+  matcher: ["/((?!_next/|api/|receipt/|favicon.ico|.*\\..*).*)"],
 };

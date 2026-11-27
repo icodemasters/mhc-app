@@ -37,6 +37,12 @@ export function AdminLoginForm() {
           Нууц үг буруу байна.
         </div>
       ) : null}
+      {state.status === "rate_limited" ? (
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          Хэт олон удаа оролдлоо. 15 минутын дараа дахин оролдоно уу.
+        </div>
+      ) : null}
       {state.status === "unconfigured" ? (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
